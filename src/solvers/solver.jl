@@ -146,7 +146,8 @@ end
 scalartype(lf::LinForm) = scalartype(lf.terms...)
 scalartype(lt::LinTerm) = scalartype(lt.coeff, lt.functional)
 
-function assemble(lform::LinForm, X::DirectProductSpace)
+function assemble(lform::LinForm, X::DirectProductSpace;
+    quadstrat=BEAST.defaultquadstrat)
 
     @assert !isempty(lform.terms)
 
@@ -229,11 +230,19 @@ function assemble(bf::BilForm, X::DirectProductSpace, Y::DirectProductSpace,
     T = Int32
     @assert !isempty(bf.terms)
 
-    spaceTimeBasis = isa(X.factors[1], BEAST.SpaceTimeBasis)
+    Q = X.factors[1]
+    while Q isa BEAST.DirectProductSpace
+        Q = Q.factors[1]
+    end
+    spaceTimeBasis = isa(Q, BEAST.SpaceTimeBasis)
 
     if spaceTimeBasis
-        p = [numstages(temporalbasis(ch)) for ch in X.factors]
-        lincombv = ConvolutionOperators.LiftedConvOp[]
+        if X[1] isa DirectProductSpace
+            p = 1
+        else
+            p = [numstages(temporalbasis(ch)) for ch in X.factors]
+        end
+        lincombv = ConvolutionOperators.AbstractConvOp[]
     else
         p = 1
         lincombv = LinearMap[]
@@ -246,6 +255,11 @@ function assemble(bf::BilForm, X::DirectProductSpace, Y::DirectProductSpace,
     
     U = BlockArrays.blockedrange(M)
     V = BlockArrays.blockedrange(N)
+
+    if !spaceTimeBasis
+        U = NestedUnitRanges.nestedrange(X, 1, numfunctions)
+        V = NestedUnitRanges.nestedrange(Y, 1, numfunctions)
+    end
 
     for term in bf.terms
 
@@ -285,7 +299,7 @@ function assemble(bf::BilForm, X::DirectProductSpace, Y::DirectProductSpace,
         #     assemble(a, x, y; materialize, kwargs...) :
         #     materialize(a, x, y; kwargs...)
 
-        Smap = lift(z, Block(term.test_id), Block(term.trial_id), U, V)
+        Smap = term.coeff * lift(z, Block(term.test_id), Block(term.trial_id), U, V)
         T = promote_type(T, eltype(Smap))
         push!(lincombv, Smap)
     end
@@ -310,6 +324,11 @@ function assemble(bf::BilForm, X::Space, Y::Space)
 end
 
 function assemble(bf::BilForm, pairs::Pair...)
+    dbf = discretise(bf, pairs...)
+    assemble(dbf)
+end
+
+function assemble(bf::LinForm, pairs::Pair...)
     dbf = discretise(bf, pairs...)
     assemble(dbf)
 end

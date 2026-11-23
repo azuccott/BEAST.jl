@@ -100,11 +100,11 @@ function interpolate(fields, interpolant::RTRefSpace{T}, chart) where {T}
         # n = normal(q)
 
         # minus because in CSM the tangent points towards vertex[1]
-        t = -tangents(p,1)
-        m = cross(t,n)
+        # t = -tangents(p,1)
+        # m = cross(t,n)
 
-        fieldvals = fields(q)
-        q = [dot(fv,m) for fv in fieldvals]
+        fieldvals = fields(p_chart)
+        q = [dot(fv,m_face) for fv in fieldvals]
     end
 
     return hcat(Q...)
@@ -127,6 +127,7 @@ function interpolate!(out, fields, interpolant::RTRefSpace{T}, chart) where {T}
         for (g,val) in zip(axes(out, 1), vals)
             out[g,f] = dot(m_face, val)
 end end end
+
 
 
 
@@ -155,6 +156,3 @@ const _dof_rtperm_matrix = [
                 0 1 0;
                 1 0 0]
 ]
-
-
-# Support for zeroth order elements on quadrilaterals
