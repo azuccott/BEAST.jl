@@ -196,7 +196,7 @@ defaultquadstrat(::LocalOperator, _::Space, _::Space) = SingleNumQStrat(6)
 # end
 
 function quaddata(op::LocalOperator, g, f, 
-    tels::Vector{<:CompScienceMeshes.Simplex{U,2}}, bels::Vector{<:CompScienceMeshes.Simplex{U,2}},
+    tels::Vector{<:CompScienceMeshes.AbstractSimplex{U,2}}, bels::Vector{<:CompScienceMeshes.AbstractSimplex{U,2}},
     qs::SingleNumQStrat) where {U}
 
     u, w = trgauss(qs.quad_rule)
