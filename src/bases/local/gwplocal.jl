@@ -146,7 +146,7 @@ function interpolate(fields, interpolant::GWPCurlRefSpace{T,Degree}, chart) wher
         j = 0
         k = (d+2)-i-j
         u_edge = 1 - s[i+1]
-        p_edge = neighborhood(edge, (u_edge,))
+        p_edge = neighborhood(edge, [u_edge])
         t_edge = -tangents(p_edge, 1)
         vals = fields_edge(u_edge)
         [dot(t_edge, val) for val in vals]
@@ -158,7 +158,7 @@ function interpolate(fields, interpolant::GWPCurlRefSpace{T,Degree}, chart) wher
         j = (d+2)-i
         k = 0
         u_edge = 1-s[j+1]
-        p_edge = neighborhood(edge, (u_edge,))
+        p_edge = neighborhood(edge, [u_edge])
         t_edge = -tangents(p_edge, 1)
         vals = fields_edge(u_edge)
         [dot(t_edge, val) for val in vals]
