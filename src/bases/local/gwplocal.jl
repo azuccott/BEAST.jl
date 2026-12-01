@@ -125,7 +125,7 @@ function interpolate(fields, interpolant::GWPCurlRefSpace{T,Degree}, chart) wher
 
     s = range(zero(T), one(T), length=d+3)
 
-    edges = faces(chart)
+    edges = faces(chart,Val{1})
 
     edge = edges[1]
     fields_edge = trace(edge, chart, fields)
